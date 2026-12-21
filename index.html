@@ -7,26 +7,32 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <title>GutTrack</title>
 <style>
-:root{--green:#176b5b;--bg:#f4f7f6;--ink:#172b27;--muted:#667873;--line:#dce7e3;--white:#fff}
+:root{--green:#176b5b;--bg:#f4f7f6;--ink:#172b27;--muted:#667873;--line:#dce7e3;--white:#fff;--warn-bg:#fff8e6;--warn-line:#edd07a;--warn-ink:#6b4e00}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:var(--green);color:white;padding:22px 18px 18px;border-radius:0 0 24px 24px}
 header h1{margin:0;font-size:26px}header p{margin:5px 0 0;opacity:.85;font-size:14px}
 main{max-width:680px;margin:auto;padding:16px 14px 90px}.tabs{display:flex;gap:7px;margin:0 0 14px}
 button,.tab{border:0;border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
 .tab{background:#e5eeeb;color:var(--green);flex:1;font-weight:650}.tab.active,.primary{background:var(--green);color:white}
+.secondary{background:#e5eeeb;color:var(--green);font-weight:650;margin-top:8px;width:100%}
 .card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #153d3010}
 h2{font-size:19px;margin:0 0 12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#edf4f1;border-radius:14px;padding:12px}.stat b{display:block;font-size:24px;color:var(--green)}.stat small{color:var(--muted)}
 label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:12px 0 5px}
 input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit;color:var(--ink)}
 textarea{min-height:78px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.primary{width:100%;font-weight:700;margin-top:14px}.choice{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.choice button{background:#edf4f1;color:var(--green);padding:10px 4px}.choice button.sel{background:var(--green);color:white}
+.primary{width:100%;font-weight:700;margin-top:14px}.choice{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.choice button{background:#edf4f1;color:var(--green);padding:10px 4px}.choice button.sel{background:var(--green);color:white}
 .entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border:0}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:#edf4f1;color:var(--green);border-radius:30px;padding:4px 8px;font-size:12px}
 .bar{height:12px;background:#e8efec;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:#27917b}
-.hidden{display:none}.danger{background:#fff0ed;color:#9b3829}.foot{font-size:12px;color:var(--muted);line-height:1.45}
+.hidden{display:none}.foot{font-size:12px;color:var(--muted);line-height:1.45}
+.alert{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.45}
+.alert-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.alert-actions button{padding:7px 11px;font-size:13px;border-radius:9px;background:#fff;color:var(--warn-ink);border:1px solid var(--warn-line)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#172b27;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 6px 20px #0003}
 </style></head>
 <body>
 <header><h1>GutTrack</h1><p>Il tuo diario intestinale · 30 giorni</p></header>
 <main>
+<div id="liveAlert" class="alert hidden"></div>
 <div class="stats">
 <div class="stat"><b id="mealCount">0</b><small>Pasti</small></div>
 <div class="stat"><b id="bathCount">0</b><small>Evacuazioni</small></div>
@@ -40,7 +46,8 @@ textarea{min-height:78px;resize:vertical}.row{display:grid;grid-template-columns
 <h2>Nuova registrazione</h2>
 <div class="choice"><button class="sel" id="mealBtn" onclick="setKind('pasto')">🍽️ Pasto</button><button id="bathBtn" onclick="setKind('bagno')">🚽 Bagno</button></div>
 <div class="row"><div><label>Data</label><input id="date" type="date"></div><div><label>Ora</label><input id="time" type="time"></div></div>
-<label id="descLabel">Cosa hai mangiato o bevuto?</label><textarea id="desc" placeholder="Es. pasta al pomodoro, pane, acqua..."></textarea>
+<label id="descLabel">Cosa hai mangiato o bevuto?</label><textarea id="desc" placeholder="Es. kebab, pane, acqua..." oninput="checkMealWarning()"></textarea>
+<div id="mealWarning" class="alert hidden"></div>
 <div id="bathFields" class="hidden">
 <label>Consistenza – Scala di Bristol</label>
 <select id="bristol"><option value="1">1 – Palline dure separate</option><option value="2">2 – Salsiccia grumosa</option><option value="3">3 – Con crepe</option><option value="4" selected>4 – Liscia e morbida</option><option value="5">5 – Pezzi morbidi</option><option value="6">6 – Poltigliosa</option><option value="7">7 – Liquida</option></select>
@@ -50,33 +57,199 @@ textarea{min-height:78px;resize:vertical}.row{display:grid;grid-template-columns
 </div>
 <button class="primary" onclick="saveEntry()">Salva nel diario</button>
 </div>
-<p class="foot">I dati vengono salvati in questo browser sul dispositivo. Non disinstallare o cancellare i dati del sito senza prima esportare una copia.</p>
+<p class="foot">I dati restano salvati in locale in questo browser (nessun invio automatico a server). Non è un parere medico.</p>
 </section>
-<section id="history" class="hidden"><div class="card"><h2>Cronologia</h2><div id="entries"></div><button class="primary" onclick="exportCSV()">Esporta diario (CSV)</button></div></section>
-<section id="stats" class="hidden"><div class="card"><h2>Riepilogo</h2><p id="period" class="muted"></p><div id="analysis"></div></div><div class="card"><h2>Alimenti registrati prima dei sintomi</h2><p class="foot">Questa sezione aiuta a esplorare possibili coincidenze, non dimostra che un alimento sia la causa. Considera pasti e sintomi nelle 24 ore precedenti.</p><div id="foods"></div></div></section>
+<section id="history" class="hidden">
+<div class="card">
+<h2>Cronologia</h2>
+<div id="entries"></div>
+<button class="primary" onclick="exportCSV()">Esporta diario (CSV)</button>
+<button class="secondary" onclick="exportJSON()">Backup completo (JSON)</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">Ripristina backup (JSON)</button>
+<input id="importFile" type="file" accept="application/json" class="hidden" onchange="importJSON(event)">
+</div>
+</section>
+<section id="stats" class="hidden">
+<div class="card"><h2>Riepilogo</h2><p id="period" class="muted"></p><div id="analysis"></div></div>
+<div class="card"><h2>Correlazioni sospette (24h)</h2><p class="foot">Stima statistica basata su pasti registrati nelle 24 ore precedenti a episodi Bristol 6–7 o sintomi, non una diagnosi medica.</p><div id="foods"></div></div>
+</section>
 </main>
+<div id="toast" class="toast hidden"></div>
 <script>
-let kind='pasto', entries=JSON.parse(localStorage.getItem('guttrack_entries')||'[]');
+let kind='pasto';
+let entries=JSON.parse(localStorage.getItem('guttrack_entries')||'[]');
+let feedback=JSON.parse(localStorage.getItem('guttrack_feedback')||'{}');
 const $=id=>document.getElementById(id);
-$('date').value=new Date().toISOString().slice(0,10);$('time').value=new Date().toTimeString().slice(0,5);
-function setKind(k){kind=k;$('mealBtn').classList.toggle('sel',k==='pasto');$('bathBtn').classList.toggle('sel',k==='bagno');$('bathFields').classList.toggle('hidden',k!=='bagno');$('descLabel').textContent=k==='pasto'?'Cosa hai mangiato o bevuto?':'Descrizione (facoltativa)';$('desc').placeholder=k==='pasto'?'Es. pasta al pomodoro, pane, acqua...':'Es. quantità, colore o altre osservazioni...'}
-function saveEntry(){let desc=$('desc').value.trim();if(kind==='pasto'&&!desc){alert('Inserisci cosa hai mangiato o bevuto.');return}
-let symptoms=[...document.querySelectorAll('.sym:checked')].map(x=>x.value);
-entries.push({id:Date.now(),kind,date:$('date').value,time:$('time').value,desc,bristol:kind==='bagno'?+$('bristol').value:null,symptoms});
-localStorage.setItem('guttrack_entries',JSON.stringify(entries));$('desc').value='';document.querySelectorAll('.sym').forEach(x=>x.checked=false);render();alert('Registrazione salvata!')}
-function render(){let meals=entries.filter(e=>e.kind==='pasto'),bath=entries.filter(e=>e.kind==='bagno'),loose=bath.filter(e=>e.bristol>=6);
-$('mealCount').textContent=meals.length;$('bathCount').textContent=bath.length;$('looseCount').textContent=loose.length;
-$('entries').innerHTML=entries.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(e=>`<div class="entry"><b>${e.kind==='pasto'?'🍽️ Pasto':'🚽 Evacuazione'}</b> <span class="muted">${e.date} · ${e.time}</span><p>${escapeHtml(e.desc||'Nessuna nota')}</p>${e.kind==='bagno'?`<span class="pill">Bristol ${e.bristol}</span> <span class="muted">${e.symptoms.join(' · ')}</span>`:''}</div>`).join('')||'<p class="muted">Ancora nessuna registrazione.</p>';
-let first=new Date();let start=new Date(first);start.setDate(start.getDate()-29);let inPeriod=entries.filter(e=>new Date(e.date+'T00:00:00')>=start);
-$('period').textContent=`Registrazioni negli ultimi 30 giorni: ${inPeriod.length}.`;
-let counts=[1,2,3,4,5,6,7].map(n=>bath.filter(e=>e.bristol===n).length);
-$('analysis').innerHTML=counts.map((n,i)=>`<p class="muted">Bristol ${i+1}: ${n}</p><div class="bar"><span style="width:${bath.length?100*n/bath.length:0}%"></span></div>`).join('')||'Nessun dato ancora.';
-let candidates={};loose.forEach(b=>{let bt=new Date(b.date+'T'+b.time);meals.forEach(m=>{let mt=new Date(m.date+'T'+m.time),hours=(bt-mt)/36e5;if(hours>=0&&hours<=24&&m.desc){candidates[m.desc]=(candidates[m.desc]||0)+1}})});
-$('foods').innerHTML=Object.keys(candidates).length?Object.entries(candidates).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<p>${escapeHtml(f)} <span class="pill">${n} episodio/i successivo/i</span></p>`).join(''):'<p class="muted">Servono più registrazioni di pasti ed evacuazioni di tipo 6–7.</p>';
+const STOP=new Set(['e','con','di','da','del','della','dei','al','alla','ai','in','un','una','uno','per','senza','molto','poco','acqua']);
+$('date').value=new Date().toISOString().slice(0,10);
+$('time').value=new Date().toTimeString().slice(0,5);
+
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(showToast._tm);showToast._tm=setTimeout(()=>t.classList.add('hidden'),2600)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toDate(e){return new Date(`${e.date}T${e.time||'00:00'}:00`)}
+function extractFoods(desc){
+  return [...new Set(
+    String(desc||'').toLowerCase()
+      .split(/[,;+\n/]+|\b(?:e|con|e poi)\b/gi)
+      .map(s=>s.replace(/[^a-zàèéìòóù0-9\s-]/gi,'').trim())
+      .filter(s=>s.length>=2 && !STOP.has(s))
+  )];
 }
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function exportCSV(){let rows=[['tipo','data','ora','descrizione','bristol','sintomi'],...entries.map(e=>[e.kind,e.date,e.time,e.desc,e.bristol||'',e.symptoms.join('; ')])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='guttrack-diario.csv';a.click();URL.revokeObjectURL(a.href)}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['add','history','stats'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));render()});
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+function isAdverseBath(e){
+  return e.kind==='bagno' && (Number(e.bristol)>=6 || (e.symptoms||[]).some(s=>['Diarrea','Crampi','Urgenza','Dolore'].includes(s)));
+}
+function computeCorrelations(){
+  const meals=entries.filter(e=>e.kind==='pasto');
+  const adverse=entries.filter(isAdverseBath);
+  const stats={};
+  meals.forEach(m=>{
+    extractFoods(m.desc).forEach(f=>{
+      if(!stats[f])stats[f]={food:f,totalMeals:0,hits:0,lastHitDate:null,lastHitTime:null};
+      stats[f].totalMeals+=1;
+    });
+  });
+  adverse.forEach(b=>{
+    const bt=toDate(b);
+    const seenInEvent=new Set();
+    meals.forEach(m=>{
+      const hours=(bt-toDate(m))/36e5;
+      if(hours>=0 && hours<=24){
+        extractFoods(m.desc).forEach(f=>{
+          if(!seenInEvent.has(f) && stats[f]){
+            seenInEvent.add(f);
+            stats[f].hits+=1;
+            const stamp=`${b.date} ${b.time||''}`;
+            if(!stats[f].lastHitStamp || stamp>stats[f].lastHitStamp){
+              stats[f].lastHitStamp=stamp;
+              stats[f].lastHitDate=b.date;
+              stats[f].lastHitTime=b.time||'';
+            }
+          }
+        });
+      }
+    });
+  });
+  return Object.values(stats)
+    .map(s=>{
+      const fb=feedback[s.food]||{ignored:0,safe:0};
+      const effectiveHits=Math.max(0, s.hits - fb.safe*0.6);
+      const ratio=s.totalMeals ? effectiveHits/s.totalMeals : 0;
+      const score=effectiveHits>0 && !fb.dismissed ? Math.min(95, Math.round((ratio*0.7 + Math.min(effectiveHits/3,1)*0.3)*100)) : 0;
+      return {...s, score, dismissed:!!fb.dismissed};
+    })
+    .filter(s=>s.hits>0 && !s.dismissed)
+    .sort((a,b)=>b.score-a.score || b.hits-a.hits);
+}
+function checkMealWarning(){
+  const box=$('mealWarning');
+  if(kind!=='pasto'){box.classList.add('hidden');return;}
+  const foods=extractFoods($('desc').value);
+  if(!foods.length){box.classList.add('hidden');return;}
+  const corrs=computeCorrelations();
+  const match=corrs.find(c=>foods.includes(c.food));
+  if(!match){box.classList.add('hidden');return;}
+  box.innerHTML=`<strong>Avviso GutTrack:</strong> l'ultima volta (${escapeHtml(match.lastHitDate||'recentemente')}) penso che <b>${escapeHtml(match.food)}</b> ti abbia fatto male (${match.hits} episodio/i nelle 24h successive).
+    <div class="alert-actions">
+      <button type="button" onclick="markFeedback('${escapeHtml(match.food)}','safe')">Nessun fastidio l'altra volta</button>
+      <button type="button" onclick="markFeedback('${escapeHtml(match.food)}','dismiss')">Nascondi avviso</button>
+    </div>`;
+  box.classList.remove('hidden');
+}
+function markFeedback(food,type){
+  feedback[food]=feedback[food]||{ignored:0,safe:0,dismissed:false};
+  if(type==='safe')feedback[food].safe+=1;
+  if(type==='dismiss')feedback[food].dismissed=true;
+  localStorage.setItem('guttrack_feedback',JSON.stringify(feedback));
+  checkMealWarning();render();showToast('Preferenza aggiornata');
+}
+function showPostBathAlert(bathEntry){
+  const box=$('liveAlert');
+  const bt=toDate(bathEntry);
+  const recentMeals=entries
+    .filter(m=>m.kind==='pasto')
+    .map(m=>({m,hours:(bt-toDate(m))/36e5}))
+    .filter(x=>x.hours>=0 && x.hours<=24)
+    .sort((a,b)=>a.hours-b.hours);
+  if(!recentMeals.length){box.classList.add('hidden');return;}
+  const corrs=Object.fromEntries(computeCorrelations().map(c=>[c.food,c]));
+  const items=recentMeals.flatMap(({m,hours})=>extractFoods(m.desc).map(f=>({f,hours:hours.toFixed(1),score:corrs[f]?.score||45})));
+  const top=items.sort((a,b)=>b.score-a.score)[0];
+  if(!top)return;
+  box.innerHTML=`<strong>Possibile correlazione:</strong> molto probabilmente l'episodio è stato legato a <b>${escapeHtml(top.f)}</b> (mangiato ${top.hours}h prima · stima ~${top.score}%).
+    <div class="alert-actions"><button type="button" onclick="document.getElementById('liveAlert').classList.add('hidden')">Chiudi</button></div>`;
+  box.classList.remove('hidden');
+}
+function setKind(k){
+  kind=k;
+  $('mealBtn').classList.toggle('sel',k==='pasto');
+  $('bathBtn').classList.toggle('sel',k==='bagno');
+  $('bathFields').classList.toggle('hidden',k!=='bagno');
+  $('descLabel').textContent=k==='pasto'?'Cosa hai mangiato o bevuto?':'Descrizione (facoltativa)';
+  $('desc').placeholder=k==='pasto'?'Es. kebab, pane, acqua...':'Es. quantità, colore o altre osservazioni...';
+  checkMealWarning();
+}
+function saveEntry(){
+  const desc=$('desc').value.trim();
+  if(kind==='pasto'&&!desc){showToast('Inserisci cosa hai mangiato o bevuto.');return;}
+  const symptoms=[...document.querySelectorAll('.sym:checked')].map(x=>x.value);
+  const entry={id:Date.now(),kind,date:$('date').value,time:$('time').value,desc,bristol:kind==='bagno'?+$('bristol').value:null,symptoms};
+  entries.push(entry);
+  localStorage.setItem('guttrack_entries',JSON.stringify(entries));
+  $('desc').value='';
+  $('mealWarning').classList.add('hidden');
+  document.querySelectorAll('.sym').forEach(x=>x.checked=false);
+  render();
+  if(isAdverseBath(entry))showPostBathAlert(entry);
+  showToast('Registrazione salvata!');
+}
+function render(){
+  const meals=entries.filter(e=>e.kind==='pasto');
+  const bath=entries.filter(e=>e.kind==='bagno');
+  const loose=bath.filter(e=>e.bristol>=6);
+  $('mealCount').textContent=meals.length;$('bathCount').textContent=bath.length;$('looseCount').textContent=loose.length;
+  $('entries').innerHTML=entries.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))
+    .map(e=>`<div class="entry"><b>${e.kind==='pasto'?'🍽️ Pasto':'🚽 Evacuazione'}</b> <span class="muted">${e.date} · ${e.time}</span><p>${escapeHtml(e.desc||'Nessuna nota')}</p>${e.kind==='bagno'?`<span class="pill">Bristol ${e.bristol}</span> <span class="muted">${e.symptoms.join(' · ')}</span>`:''}</div>`).join('')
+    ||'<p class="muted">Ancora nessuna registrazione.</p>';
+  const start=new Date();start.setDate(start.getDate()-29);
+  const inPeriod=entries.filter(e=>new Date(e.date+'T00:00:00')>=start);
+  $('period').textContent=`Registrazioni negli ultimi 30 giorni: ${inPeriod.length}.`;
+  const counts=[1,2,3,4,5,6,7].map(n=>bath.filter(e=>e.bristol===n).length);
+  $('analysis').innerHTML=counts.map((n,i)=>`<p class="muted">Bristol ${i+1}: ${n}</p><div class="bar"><span style="width:${bath.length?100*n/bath.length:0}%"></span></div>`).join('');
+  const corrs=computeCorrelations();
+  $('foods').innerHTML=corrs.length
+    ? corrs.map(c=>`<p><b>${escapeHtml(c.food)}</b> <span class="pill">stima ~${c.score}%</span> <span class="muted">${c.hits}/${c.totalMeals} pasti · ultimo ${escapeHtml(c.lastHitDate||'')}</span></p>`).join('')
+    : '<p class="muted">Servono più registrazioni di pasti ed evacuazioni di tipo 6–7.</p>';
+}
+function exportCSV(){
+  const rows=[['tipo','data','ora','descrizione','bristol','sintomi'],...entries.map(e=>[e.kind,e.date,e.time,e.desc,e.bristol||'',e.symptoms.join('; ')])];
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='guttrack-diario.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function exportJSON(){
+  const payload=JSON.stringify({exportedAt:new Date().toISOString(),entries,feedback},null,2);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([payload],{type:'application/json'}));a.download='guttrack-backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function importJSON(ev){
+  const file=ev.target.files?.[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!Array.isArray(data.entries))throw new Error('Formato non valido');
+      entries=data.entries;
+      if(data.feedback && typeof data.feedback==='object')feedback=data.feedback;
+      localStorage.setItem('guttrack_entries',JSON.stringify(entries));
+      localStorage.setItem('guttrack_feedback',JSON.stringify(feedback));
+      render();showToast('Backup ripristinato!');
+    }catch{showToast('File JSON non valido');}
+  };
+  reader.readAsText(file);
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  ['add','history','stats'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));
+  render();
+});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
 </script></body></html>
