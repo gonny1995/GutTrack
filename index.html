@@ -94,7 +94,7 @@ function entryDate(e){return new Date(safeText(e.date)+'T'+safeText(e.time||'12:
 function isLoose(e){return e.kind==='bagno'&&Number(e.bristol)>=6}
 function symptomAfter(meal,items){const mt=entryDate(meal);return items.some(b=>{const h=(entryDate(b)-mt)/36e5;return h>=0&&h<=24&&isLoose(b)})}
 function associations(){const meals=entries.filter(e=>e.kind==='pasto'),bath=entries.filter(isLoose),out={};meals.forEach(m=>tokensFor(m).forEach(t=>{out[t]??={exposures:0,episodes:0,clean:0,last:null};out[t].exposures++;if(symptomAfter(m,bath))out[t].episodes++;else out[t].clean++;if(!out[t].last||entryDate(m)>entryDate(out[t].last))out[t].last=m}));return out}
-function warningForMeal(foods){const known=associations(),matches=[];foods.forEach(f=>{const t=norm(f),a=known[t];if(a&&a.episodes>0)matches.push({food:f,...a})});return matches}
+function warningForMeal(foods){const known=associations(),matches=[];const requested=[...new Set(foods.flatMap(f=>safeText(f).split(/[,;]+/)).map(norm).filter(t=>t.length>=3))];requested.forEach(t=>{const a=known[t];if(a&&a.episodes>0)matches.push({food:t,...a})});return matches}
 function setKind(k){kind=k;['meal','bath','drink','smoke'].forEach(x=>$(x+'Btn').classList.toggle('sel',x===({pasto:'meal',bagno:'bath',bevanda:'drink',fumo:'smoke'}[k])));$('mealFields').classList.toggle('hidden',k!=='pasto');$('bathFields').classList.toggle('hidden',k!=='bagno');$('drinkFields').classList.toggle('hidden',k!=='bevanda');$('smokeFields').classList.toggle('hidden',k!=='fumo');$('repeatWarning').classList.add('hidden')}
 function saveEntry(){const date=$('date').value,time=$('time').value;if(!date||!time){alert('Inserisci data e ora.');return}
 let item={id:Date.now(),kind,date,time,desc:'',symptoms:[]};
