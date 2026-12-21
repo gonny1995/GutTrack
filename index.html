@@ -7,47 +7,157 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <title>GutTrack</title>
 <style>
-:root{--green:#176b5b;--bg:#f4f7f6;--ink:#172b27;--muted:#667873;--line:#dce7e3;--white:#fff;--warn-bg:#fff8e6;--warn-line:#edd07a;--warn-ink:#6b4e00}
+:root{--green:#176b5b;--bg:#f4f7f6;--ink:#172b27;--muted:#667873;--line:#dce7e3;--white:#fff;--warn-bg:#fff8e6;--warn-line:#edd07a;--warn-ink:#6b4e00;--med-bg:#eef5fb;--med-ink:#1c4e75;--med-line:#bdd8ed}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:var(--green);color:white;padding:22px 18px 18px;border-radius:0 0 24px 24px}
 header h1{margin:0;font-size:26px}header p{margin:5px 0 0;opacity:.85;font-size:14px}
-main{max-width:680px;margin:auto;padding:16px 14px 90px}.tabs{display:flex;gap:7px;margin:0 0 14px}
-button,.tab{border:0;border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
-.tab{background:#e5eeeb;color:var(--green);flex:1;font-weight:650}.tab.active,.primary{background:var(--green);color:white}
+main{max-width:680px;margin:auto;padding:16px 14px 90px}.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+button,.tab{border:0;border-radius:12px;padding:11px 10px;font:inherit;cursor:pointer}
+.tab{background:#e5eeeb;color:var(--green);flex:1;min-width:72px;font-weight:650;font-size:14px}.tab.active,.primary{background:var(--green);color:white}
 .secondary{background:#e5eeeb;color:var(--green);font-weight:650;margin-top:8px;width:100%}
 .card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #153d3010}
-h2{font-size:19px;margin:0 0 12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#edf4f1;border-radius:14px;padding:12px}.stat b{display:block;font-size:24px;color:var(--green)}.stat small{color:var(--muted)}
+h2{font-size:19px;margin:0 0 12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.stat{background:#edf4f1;border-radius:14px;padding:10px 8px;text-align:center}.stat b{display:block;font-size:22px;color:var(--green)}.stat small{color:var(--muted);font-size:11px}
 label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:12px 0 5px}
 input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit;color:var(--ink)}
 textarea{min-height:78px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .primary{width:100%;font-weight:700;margin-top:14px}.choice{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.choice button{background:#edf4f1;color:var(--green);padding:10px 4px}.choice button.sel{background:var(--green);color:white}
-.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border:0}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:#edf4f1;color:var(--green);border-radius:30px;padding:4px 8px;font-size:12px}
+.subbox{background:#f7faf9;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.subbox h3{margin:0 0 6px;font-size:15px;color:var(--green)}
+.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border:0}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:#edf4f1;color:var(--green);border-radius:30px;padding:4px 8px;font-size:12px;margin-right:4px;margin-top:4px}
+.pill-med{background:var(--med-bg);color:var(--med-ink);border:1px solid var(--med-line)}
 .bar{height:12px;background:#e8efec;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:#27917b}
 .hidden{display:none}.foot{font-size:12px;color:var(--muted);line-height:1.45}
 .alert{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.45}
 .alert-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .alert-actions button{padding:7px 11px;font-size:13px;border-radius:9px;background:#fff;color:var(--warn-ink);border:1px solid var(--warn-line)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#172b27;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 6px 20px #0003}
+.btn-del{background:#fff0ed;color:#9b3829;padding:5px 9px;font-size:12px;border-radius:8px;float:right}
 </style></head>
 <body>
 <header><h1>GutTrack</h1><p>Il tuo diario intestinale · 30 giorni</p></header>
 <main>
 <div id="liveAlert" class="alert hidden"></div>
 <div class="stats">
-<div class="stat"><b id="mealCount">0</b><small>Pasti</small></div>
-<div class="stat"><b id="bathCount">0</b><small>Evacuazioni</small></div>
+<div class="stat"><b id="mealCount">0</b><small>Pasti/Bev.</small></div>
+<div class="stat"><b id="bathCount">0</b><small>Bagno</small></div>
 <div class="stat"><b id="looseCount">0</b><small>Tipo 6–7</small></div>
+<div class="stat"><b id="medCount">0</b><small>Farmaci</small></div>
 </div>
 <div class="tabs" style="margin-top:15px">
-<button class="tab active" data-tab="add">Registra</button><button class="tab" data-tab="history">Diario</button><button class="tab" data-tab="stats">Analisi</button>
+<button class="tab active" data-tab="add">Registra</button>
+<button class="tab" data-tab="meds">Farmaci</button>
+<button class="tab" data-tab="history">Diario</button>
+<button class="tab" data-tab="stats">Analisi</button>
 </div>
+
 <section id="add">
 <div class="card">
 <h2>Nuova registrazione</h2>
-<div class="choice"><button class="sel" id="mealBtn" onclick="setKind('pasto')">🍽️ Pasto</button><button id="bathBtn" onclick="setKind('bagno')">🚽 Bagno</button></div>
-<div class="row"><div><label>Data</label><input id="date" type="date"></div><div><label>Ora</label><input id="time" type="time"></div></div>
-<label id="descLabel">Cosa hai mangiato o bevuto?</label><textarea id="desc" placeholder="Es. kebab, pane, acqua..." oninput="checkMealWarning()"></textarea>
+<div class="choice">
+<button class="sel" id="mealBtn" onclick="setKind('pasto')">🍽️ Pasto / Bevanda</button>
+<button id="bathBtn" onclick="setKind('bagno')">🚽 Bagno</button>
+</div>
+<div class="row">
+<div><label>Data</label><input id="date" type="date"></div>
+<div><label>Ora</label><input id="time" type="time"></div>
+</div>
+<label id="descLabel">Cosa hai mangiato?</label>
+<textarea id="desc" placeholder="Es. kebab, pasta al pomodoro, pizza..." oninput="checkMealWarning()"></textarea>
+
+<div id="drinkBox" class="subbox">
+<h3>🥤 Bevande (facoltativo)</h3>
+<label for="drinkSelect">Tipo di bevanda</label>
+<select id="drinkSelect" onchange="toggleCustomDrink();checkMealWarning()">
+<option value="">— Nessuna bevanda —</option>
+<optgroup label="⭐ Più comuni">
+<option value="Acqua naturale">Acqua naturale</option>
+<option value="Acqua frizzante">Acqua frizzante</option>
+<option value="Caffè espresso">Caffè espresso</option>
+<option value="Caffè macchiato">Caffè macchiato</option>
+<option value="Cappuccino">Cappuccino</option>
+<option value="Tè caldo">Tè caldo</option>
+<option value="Tè freddo">Tè freddo</option>
+<option value="Latte vaccino">Latte vaccino</option>
+<option value="Latte senza lattosio">Latte senza lattosio</option>
+<option value="Coca-Cola / Cola">Coca-Cola / Cola</option>
+<option value="Aranciata / Fanta">Aranciata / Fanta</option>
+<option value="Birra">Birra</option>
+<option value="Vino">Vino</option>
+</optgroup>
+<optgroup label="☕ Caffè, tè e infusi">
+<option value="Caffè americano">Caffè americano</option>
+<option value="Caffè decaffeinato">Caffè decaffeinato</option>
+<option value="Caffè d'orzo">Caffè d'orzo</option>
+<option value="Caffè al ginseng">Caffè al ginseng</option>
+<option value="Latte macchiato">Latte macchiato</option>
+<option value="Tè verde">Tè verde</option>
+<option value="Tè nero">Tè nero</option>
+<option value="Camomilla">Camomilla</option>
+<option value="Tisana digestiva (finocchio/zenzero)">Tisana digestiva (finocchio/zenzero)</option>
+<option value="Tisana alla menta">Tisana alla menta</option>
+<option value="Cioccolata calda">Cioccolata calda</option>
+<option value="Matcha">Matcha</option>
+</optgroup>
+<optgroup label="🥛 Latti e bevande vegetali">
+<option value="Latte parzialmente scremato">Latte parzialmente scremato</option>
+<option value="Latte scremato">Latte scremato</option>
+<option value="Bevanda di soia">Bevanda di soia</option>
+<option value="Bevanda di avena">Bevanda di avena</option>
+<option value="Bevanda di mandorla">Bevanda di mandorla</option>
+<option value="Bevanda di riso">Bevanda di riso</option>
+<option value="Bevanda di cocco">Bevanda di cocco</option>
+<option value="Kefir / Yogurt da bere">Kefir / Yogurt da bere</option>
+</optgroup>
+<optgroup label="🥤 Bibite, succhi e sport">
+<option value="Coca-Cola Zero / Light">Coca-Cola Zero / Light</option>
+<option value="Lemon Soda / Limonata">Lemon Soda / Limonata</option>
+<option value="Sprite / Gazzosa">Sprite / Gazzosa</option>
+<option value="Acqua tonica">Acqua tonica</option>
+<option value="Chinotto / Cedrata">Chinotto / Cedrata</option>
+<option value="Succo d'arancia / Spremuta">Succo d'arancia / Spremuta</option>
+<option value="Succo di mela">Succo di mela</option>
+<option value="Succo di pera / pesca / albicocca">Succo di pera / pesca / albicocca</option>
+<option value="Succo di ananas">Succo di ananas</option>
+<option value="Succo ACE">Succo ACE</option>
+<option value="Succo di limone">Succo di limone</option>
+<option value="Energy drink">Energy drink</option>
+<option value="Sport drink / Integratore salino">Sport drink / Integratore salino</option>
+<option value="Frullato / Smoothie">Frullato / Smoothie</option>
+<option value="Kombucha">Kombucha</option>
+<option value="Acqua aromatizzata">Acqua aromatizzata</option>
+</optgroup>
+<optgroup label="🍷 Alcolici">
+<option value="Vino rosso">Vino rosso</option>
+<option value="Vino bianco">Vino bianco</option>
+<option value="Prosecco / Spumante">Prosecco / Spumante</option>
+<option value="Spritz">Spritz</option>
+<option value="Birra analcolica">Birra analcolica</option>
+<option value="Amaro / Digestivo">Amaro / Digestivo</option>
+<option value="Superalcolici / Cocktail">Superalcolici / Cocktail</option>
+</optgroup>
+<option value="__altro__">➕ Altro (scrivi manualmente)...</option>
+</select>
+<input id="drinkCustom" class="hidden" style="margin-top:8px" placeholder="Scrivi il nome della bevanda..." oninput="checkMealWarning()">
+
+<label for="drinkQty">Quantità</label>
+<select id="drinkQty">
+<option value="">— Seleziona quantità —</option>
+<option value="Tazzina (30–50 ml)">Tazzina (30–50 ml)</option>
+<option value="Mezzo bicchiere (100 ml)">Mezzo bicchiere (100 ml)</option>
+<option value="1 bicchiere piccolo (150 ml)">1 bicchiere piccolo (150 ml)</option>
+<option value="1 bicchiere standard (200 ml)" selected>1 bicchiere standard (200 ml)</option>
+<option value="1 bicchiere grande / tazza (250 ml)">1 bicchiere grande / tazza (250 ml)</option>
+<option value="1 lattina (330 ml)">1 lattina (330 ml)</option>
+<option value="1 bottiglietta (500 ml)">1 bottiglietta (500 ml)</option>
+<option value="750 ml">750 ml</option>
+<option value="1 litro">1 litro</option>
+<option value="1,5 litri">1,5 litri</option>
+<option value="2 litri">2 litri</option>
+</select>
+</div>
+
 <div id="mealWarning" class="alert hidden"></div>
+
 <div id="bathFields" class="hidden">
 <label>Consistenza – Scala di Bristol</label>
 <select id="bristol"><option value="1">1 – Palline dure separate</option><option value="2">2 – Salsiccia grumosa</option><option value="3">3 – Con crepe</option><option value="4" selected>4 – Liscia e morbida</option><option value="5">5 – Pezzi morbidi</option><option value="6">6 – Poltigliosa</option><option value="7">7 – Liquida</option></select>
@@ -59,6 +169,42 @@ textarea{min-height:78px;resize:vertical}.row{display:grid;grid-template-columns
 </div>
 <p class="foot">I dati restano salvati in locale in questo browser (nessun invio automatico a server). Non è un parere medico.</p>
 </section>
+
+<section id="meds" class="hidden">
+<div class="card">
+<h2>💊 Registra farmaco o integratore</h2>
+<div class="row">
+<div><label>Data</label><input id="medDate" type="date"></div>
+<div><label>Ora</label><input id="medTime" type="time"></div>
+</div>
+<label for="medName">Nome farmaco / integratore</label>
+<input id="medName" placeholder="Es. Probiotico, Ibuprofene, Buscopan...">
+<div class="row">
+<div>
+<label for="medDose">Dose / quantità</label>
+<input id="medDose" placeholder="Es. 1 compressa, 200 mg, 1 bustina...">
+</div>
+<div>
+<label for="medType">Tipologia</label>
+<select id="medType">
+<option value="Farmaco">Farmaco</option>
+<option value="Integratore / Probiotico">Integratore / Probiotico</option>
+<option value="Antidiarroico / Antispastico">Antidiarroico / Antispastico</option>
+<option value="Antibiotico">Antibiotico</option>
+<option value="Altro">Altro</option>
+</select>
+</div>
+</div>
+<label for="medNotes">Note (facoltative)</label>
+<textarea id="medNotes" placeholder="Es. assunto a stomaco pieno, motivo, eventuali effetti..."></textarea>
+<button class="primary" onclick="saveMed()">Salva farmaco</button>
+</div>
+<div class="card">
+<h2>Cronologia farmaci</h2>
+<div id="medList"></div>
+</div>
+</section>
+
 <section id="history" class="hidden">
 <div class="card">
 <h2>Cronologia</h2>
@@ -69,9 +215,10 @@ textarea{min-height:78px;resize:vertical}.row{display:grid;grid-template-columns
 <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importJSON(event)">
 </div>
 </section>
+
 <section id="stats" class="hidden">
 <div class="card"><h2>Riepilogo</h2><p id="period" class="muted"></p><div id="analysis"></div></div>
-<div class="card"><h2>Correlazioni sospette (24h)</h2><p class="foot">Stima statistica basata su pasti registrati nelle 24 ore precedenti a episodi Bristol 6–7 o sintomi, non una diagnosi medica.</p><div id="foods"></div></div>
+<div class="card"><h2>Correlazioni sospette (24h)</h2><p class="foot">Stima statistica basata su pasti e bevande registrati nelle 24 ore precedenti a episodi Bristol 6–7 o sintomi, non una diagnosi medica.</p><div id="foods"></div></div>
 </section>
 </main>
 <div id="toast" class="toast hidden"></div>
@@ -80,20 +227,41 @@ let kind='pasto';
 let entries=JSON.parse(localStorage.getItem('guttrack_entries')||'[]');
 let feedback=JSON.parse(localStorage.getItem('guttrack_feedback')||'{}');
 const $=id=>document.getElementById(id);
-const STOP=new Set(['e','con','di','da','del','della','dei','al','alla','ai','in','un','una','uno','per','senza','molto','poco','acqua']);
-$('date').value=new Date().toISOString().slice(0,10);
-$('time').value=new Date().toTimeString().slice(0,5);
+const STOP=new Set(['e','con','di','da','del','della','dei','al','alla','ai','in','un','una','uno','per','senza','molto','poco','acqua','acqua naturale','acqua frizzante']);
+const todayStr=new Date().toISOString().slice(0,10);
+const nowTimeStr=new Date().toTimeString().slice(0,5);
+$('date').value=todayStr;$('time').value=nowTimeStr;
+$('medDate').value=todayStr;$('medTime').value=nowTimeStr;
 
 function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(showToast._tm);showToast._tm=setTimeout(()=>t.classList.add('hidden'),2600)}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toDate(e){return new Date(`${e.date}T${e.time||'00:00'}:00`)}
-function extractFoods(desc){
-  return [...new Set(
-    String(desc||'').toLowerCase()
-      .split(/[,;+\n/]+|\b(?:e|con|e poi)\b/gi)
+function toggleCustomDrink(){
+  const isCustom=$('drinkSelect').value==='__altro__';
+  $('drinkCustom').classList.toggle('hidden',!isCustom);
+  if(isCustom)$('drinkCustom').focus();
+}
+function getSelectedDrink(){
+  const val=$('drinkSelect').value;
+  if(!val)return '';
+  if(val==='__altro__')return $('drinkCustom').value.trim();
+  return val;
+}
+function extractFoods(desc, drink){
+  const parts=[];
+  if(desc){
+    String(desc).toLowerCase()
+      .split(/[,;+
+/]+| (?:e|con|e poi) /gi)
       .map(s=>s.replace(/[^a-zàèéìòóù0-9\s-]/gi,'').trim())
       .filter(s=>s.length>=2 && !STOP.has(s))
-  )];
+      .forEach(s=>parts.push(s));
+  }
+  if(drink){
+    const d=String(drink).toLowerCase().replace(/[^a-zàèéìòóù0-9\s\/()-]/gi,'').trim();
+    if(d.length>=2 && !STOP.has(d))parts.push(d);
+  }
+  return [...new Set(parts)];
 }
 function isAdverseBath(e){
   return e.kind==='bagno' && (Number(e.bristol)>=6 || (e.symptoms||[]).some(s=>['Diarrea','Crampi','Urgenza','Dolore'].includes(s)));
@@ -103,7 +271,7 @@ function computeCorrelations(){
   const adverse=entries.filter(isAdverseBath);
   const stats={};
   meals.forEach(m=>{
-    extractFoods(m.desc).forEach(f=>{
+    extractFoods(m.desc, m.drink).forEach(f=>{
       if(!stats[f])stats[f]={food:f,totalMeals:0,hits:0,lastHitDate:null,lastHitTime:null};
       stats[f].totalMeals+=1;
     });
@@ -114,7 +282,7 @@ function computeCorrelations(){
     meals.forEach(m=>{
       const hours=(bt-toDate(m))/36e5;
       if(hours>=0 && hours<=24){
-        extractFoods(m.desc).forEach(f=>{
+        extractFoods(m.desc, m.drink).forEach(f=>{
           if(!seenInEvent.has(f) && stats[f]){
             seenInEvent.add(f);
             stats[f].hits+=1;
@@ -143,7 +311,7 @@ function computeCorrelations(){
 function checkMealWarning(){
   const box=$('mealWarning');
   if(kind!=='pasto'){box.classList.add('hidden');return;}
-  const foods=extractFoods($('desc').value);
+  const foods=extractFoods($('desc').value, getSelectedDrink());
   if(!foods.length){box.classList.add('hidden');return;}
   const corrs=computeCorrelations();
   const match=corrs.find(c=>foods.includes(c.food));
@@ -172,10 +340,10 @@ function showPostBathAlert(bathEntry){
     .sort((a,b)=>a.hours-b.hours);
   if(!recentMeals.length){box.classList.add('hidden');return;}
   const corrs=Object.fromEntries(computeCorrelations().map(c=>[c.food,c]));
-  const items=recentMeals.flatMap(({m,hours})=>extractFoods(m.desc).map(f=>({f,hours:hours.toFixed(1),score:corrs[f]?.score||45})));
+  const items=recentMeals.flatMap(({m,hours})=>extractFoods(m.desc, m.drink).map(f=>({f,hours:hours.toFixed(1),score:corrs[f]?.score||45})));
   const top=items.sort((a,b)=>b.score-a.score)[0];
   if(!top)return;
-  box.innerHTML=`<strong>Possibile correlazione:</strong> molto probabilmente l'episodio è stato legato a <b>${escapeHtml(top.f)}</b> (mangiato ${top.hours}h prima · stima ~${top.score}%).
+  box.innerHTML=`<strong>Possibile correlazione:</strong> molto probabilmente l'episodio è stato legato a <b>${escapeHtml(top.f)}</b> (consumato ${top.hours}h prima · stima ~${top.score}%).
     <div class="alert-actions"><button type="button" onclick="document.getElementById('liveAlert').classList.add('hidden')">Chiudi</button></div>`;
   box.classList.remove('hidden');
 }
@@ -184,32 +352,82 @@ function setKind(k){
   $('mealBtn').classList.toggle('sel',k==='pasto');
   $('bathBtn').classList.toggle('sel',k==='bagno');
   $('bathFields').classList.toggle('hidden',k!=='bagno');
-  $('descLabel').textContent=k==='pasto'?'Cosa hai mangiato o bevuto?':'Descrizione (facoltativa)';
-  $('desc').placeholder=k==='pasto'?'Es. kebab, pane, acqua...':'Es. quantità, colore o altre osservazioni...';
+  $('drinkBox').classList.toggle('hidden',k!=='pasto');
+  $('descLabel').textContent=k==='pasto'?'Cosa hai mangiato? (facoltativo se aggiungi solo una bevanda)':'Descrizione (facoltativa)';
+  $('desc').placeholder=k==='pasto'?'Es. kebab, pasta al pomodoro, pizza...':'Es. quantità, colore o altre osservazioni...';
   checkMealWarning();
 }
 function saveEntry(){
   const desc=$('desc').value.trim();
-  if(kind==='pasto'&&!desc){showToast('Inserisci cosa hai mangiato o bevuto.');return;}
+  const drink=kind==='pasto'?getSelectedDrink():'';
+  const drinkQty=(kind==='pasto' && drink)?$('drinkQty').value:'';
+  if(kind==='pasto'&&!desc&&!drink){showToast('Inserisci cosa hai mangiato o scegli una bevanda.');return;}
   const symptoms=[...document.querySelectorAll('.sym:checked')].map(x=>x.value);
-  const entry={id:Date.now(),kind,date:$('date').value,time:$('time').value,desc,bristol:kind==='bagno'?+$('bristol').value:null,symptoms};
+  const entry={id:Date.now(),kind,date:$('date').value,time:$('time').value,desc,drink,drinkQty,bristol:kind==='bagno'?+$('bristol').value:null,symptoms};
   entries.push(entry);
   localStorage.setItem('guttrack_entries',JSON.stringify(entries));
   $('desc').value='';
+  $('drinkSelect').value='';
+  $('drinkCustom').value='';
+  $('drinkCustom').classList.add('hidden');
+  $('drinkQty').value='1 bicchiere standard (200 ml)';
   $('mealWarning').classList.add('hidden');
   document.querySelectorAll('.sym').forEach(x=>x.checked=false);
   render();
   if(isAdverseBath(entry))showPostBathAlert(entry);
   showToast('Registrazione salvata!');
 }
+function saveMed(){
+  const name=$('medName').value.trim();
+  if(!name){showToast('Inserisci il nome del farmaco o integratore.');return;}
+  const entry={
+    id:Date.now(),
+    kind:'farmaco',
+    date:$('medDate').value,
+    time:$('medTime').value,
+    desc:name,
+    medDose:$('medDose').value.trim(),
+    medType:$('medType').value,
+    medNotes:$('medNotes').value.trim(),
+    bristol:null,
+    symptoms:[]
+  };
+  entries.push(entry);
+  localStorage.setItem('guttrack_entries',JSON.stringify(entries));
+  $('medName').value='';$('medDose').value='';$('medNotes').value='';
+  render();
+  showToast('Farmaco salvato!');
+}
+function deleteEntry(id){
+  entries=entries.filter(e=>e.id!==id);
+  localStorage.setItem('guttrack_entries',JSON.stringify(entries));
+  render();
+  showToast('Voce eliminata');
+}
 function render(){
   const meals=entries.filter(e=>e.kind==='pasto');
   const bath=entries.filter(e=>e.kind==='bagno');
   const loose=bath.filter(e=>e.bristol>=6);
-  $('mealCount').textContent=meals.length;$('bathCount').textContent=bath.length;$('looseCount').textContent=loose.length;
-  $('entries').innerHTML=entries.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))
-    .map(e=>`<div class="entry"><b>${e.kind==='pasto'?'🍽️ Pasto':'🚽 Evacuazione'}</b> <span class="muted">${e.date} · ${e.time}</span><p>${escapeHtml(e.desc||'Nessuna nota')}</p>${e.kind==='bagno'?`<span class="pill">Bristol ${e.bristol}</span> <span class="muted">${e.symptoms.join(' · ')}</span>`:''}</div>`).join('')
-    ||'<p class="muted">Ancora nessuna registrazione.</p>';
+  const meds=entries.filter(e=>e.kind==='farmaco');
+  $('mealCount').textContent=meals.length;$('bathCount').textContent=bath.length;$('looseCount').textContent=loose.length;$('medCount').textContent=meds.length;
+
+  const sorted=entries.slice().sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
+  $('entries').innerHTML=sorted.map(e=>{
+    const del=`<button class="btn-del" type="button" onclick="deleteEntry(${e.id})">Elimina</button>`;
+    if(e.kind==='farmaco'){
+      return `<div class="entry">${del}<b>💊 Farmaco</b> <span class="muted">${e.date} · ${e.time}</span><p><b>${escapeHtml(e.desc)}</b>${e.medDose?` — ${escapeHtml(e.medDose)}`:''}</p><span class="pill pill-med">${escapeHtml(e.medType||'Farmaco')}</span>${e.medNotes?`<p class="muted" style="margin:6px 0 0">${escapeHtml(e.medNotes)}</p>`:''}</div>`;
+    }
+    if(e.kind==='pasto'){
+      const drinkBadge=e.drink?`<span class="pill">🥤 ${escapeHtml(e.drink)}${e.drinkQty?` (${escapeHtml(e.drinkQty)})`:''}</span>`:'';
+      return `<div class="entry">${del}<b>🍽️ Pasto / Bevanda</b> <span class="muted">${e.date} · ${e.time}</span>${e.desc?`<p>${escapeHtml(e.desc)}</p>`:''}<div>${drinkBadge}</div></div>`;
+    }
+    return `<div class="entry">${del}<b>🚽 Evacuazione</b> <span class="muted">${e.date} · ${e.time}</span><p>${escapeHtml(e.desc||'Nessuna nota')}</p><span class="pill">Bristol ${e.bristol}</span> <span class="muted">${(e.symptoms||[]).join(' · ')}</span></div>`;
+  }).join('')||'<p class="muted">Ancora nessuna registrazione.</p>';
+
+  $('medList').innerHTML=meds.slice().sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))).map(e=>
+    `<div class="entry"><button class="btn-del" type="button" onclick="deleteEntry(${e.id})">Elimina</button><b>${escapeHtml(e.desc)}</b> <span class="muted">${e.date} · ${e.time}</span><p style="margin:4px 0"><span class="pill pill-med">${escapeHtml(e.medType||'Farmaco')}</span>${e.medDose?`<span class="muted">${escapeHtml(e.medDose)}</span>`:''}</p>${e.medNotes?`<p class="muted" style="margin:4px 0 0">${escapeHtml(e.medNotes)}</p>`:''}</div>`
+  ).join('')||'<p class="muted">Ancora nessun farmaco registrato.</p>';
+
   const start=new Date();start.setDate(start.getDate()-29);
   const inPeriod=entries.filter(e=>new Date(e.date+'T00:00:00')>=start);
   $('period').textContent=`Registrazioni negli ultimi 30 giorni: ${inPeriod.length}.`;
@@ -221,12 +439,12 @@ function render(){
     : '<p class="muted">Servono più registrazioni di pasti ed evacuazioni di tipo 6–7.</p>';
 }
 function exportCSV(){
-  const rows=[['tipo','data','ora','descrizione','bristol','sintomi'],...entries.map(e=>[e.kind,e.date,e.time,e.desc,e.bristol||'',e.symptoms.join('; ')])];
+  const rows=[['tipo','data','ora','descrizione','bevanda','quantita_bevanda','bristol','sintomi','tipo_farmaco','dose_farmaco','note_farmaco'],...entries.map(e=>[e.kind,e.date,e.time,e.desc||'',e.drink||'',e.drinkQty||'',e.bristol||'',(e.symptoms||[]).join('; '),e.medType||'',e.medDose||'',e.medNotes||''])];
   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='guttrack-diario.csv';a.click();URL.revokeObjectURL(a.href);
 }
 function exportJSON(){
-  const payload=JSON.stringify({exportedAt:new Date().toISOString(),entries,feedback},null,2);
+  const payload=JSON.stringify({schemaVersion:2,exportedAt:new Date().toISOString(),entries,feedback},null,2);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([payload],{type:'application/json'}));a.download='guttrack-backup.json';a.click();URL.revokeObjectURL(a.href);
 }
 function importJSON(ev){
@@ -247,7 +465,7 @@ function importJSON(ev){
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
-  ['add','history','stats'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));
+  ['add','meds','history','stats'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));
   render();
 });
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
