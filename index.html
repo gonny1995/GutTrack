@@ -7,25 +7,26 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <title>GutTrack</title>
 <style>
-:root{--green:#176b5b;--bg:#f4f7f6;--ink:#172b27;--muted:#667873;--line:#dce7e3;--white:#fff}
+:root{--green:#176b5b;--bg:#f4f7f6;--ink:#172b27;--muted:#667873;--line:#dce7e3;--white:#fff;--amber:#fff5df;--red:#fff0ed}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:var(--green);color:white;padding:22px 18px 18px;border-radius:0 0 24px 24px}
 header h1{margin:0;font-size:26px}header p{margin:5px 0 0;opacity:.85;font-size:14px}
-main{max-width:680px;margin:auto;padding:16px 14px 90px}.tabs{display:flex;gap:7px;margin:0 0 14px}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.tabs{display:flex;gap:7px;margin:0 0 14px}
 button,.tab{border:0;border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
 .tab{background:#e5eeeb;color:var(--green);flex:1;font-weight:650}.tab.active,.primary{background:var(--green);color:white}
 .card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #153d3010}
 h2{font-size:19px;margin:0 0 12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#edf4f1;border-radius:14px;padding:12px}.stat b{display:block;font-size:24px;color:var(--green)}.stat small{color:var(--muted)}
 label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:12px 0 5px}
 input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit;color:var(--ink)}
-textarea{min-height:78px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=checkbox]{width:auto;margin-right:5px}textarea{min-height:72px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .primary{width:100%;font-weight:700;margin-top:14px}.choice{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.choice button{background:#edf4f1;color:var(--green);padding:10px 4px}.choice button.sel{background:var(--green);color:white}
-.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border:0}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:#edf4f1;color:var(--green);border-radius:30px;padding:4px 8px;font-size:12px}
+.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border:0}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:#edf4f1;color:var(--green);border-radius:30px;padding:4px 8px;font-size:12px;margin:2px}
 .bar{height:12px;background:#e8efec;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:#27917b}
-.hidden{display:none}.danger{background:#fff0ed;color:#9b3829}.foot{font-size:12px;color:var(--muted);line-height:1.45}
+.hidden{display:none}.notice{padding:12px;border-radius:13px;background:var(--amber);margin:12px 0;line-height:1.45}.notice.red{background:var(--red)}.foot{font-size:12px;color:var(--muted);line-height:1.45}.subgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.subgrid label{margin:5px 0;font-weight:500}.smallbtn{background:#e5eeeb;color:var(--green);padding:8px 11px;font-size:13px}
+@media(max-width:520px){.choice{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr 1fr}.stats{gap:5px}.stat{padding:9px}}
 </style></head>
 <body>
-<header><h1>GutTrack</h1><p>Il tuo diario intestinale · 30 giorni</p></header>
+<header><h1>GutTrack</h1><p>Il tuo diario intestinale · diario alimentare e delle abitudini</p></header>
 <main>
 <div class="stats">
 <div class="stat"><b id="mealCount">0</b><small>Pasti</small></div>
@@ -38,44 +39,82 @@ textarea{min-height:78px;resize:vertical}.row{display:grid;grid-template-columns
 <section id="add">
 <div class="card">
 <h2>Nuova registrazione</h2>
-<div class="choice"><button class="sel" id="mealBtn" onclick="setKind('pasto')">🍽️ Pasto</button><button id="bathBtn" onclick="setKind('bagno')">🚽 Bagno</button></div>
+<div class="choice">
+<button class="sel" id="mealBtn" onclick="setKind('pasto')">🍽️ Pasto</button>
+<button id="bathBtn" onclick="setKind('bagno')">🚽 Bagno</button>
+<button id="drinkBtn" onclick="setKind('bevanda')">🥤 Bevanda</button>
+<button id="smokeBtn" onclick="setKind('fumo')">🚬 Fumo</button>
+</div>
 <div class="row"><div><label>Data</label><input id="date" type="date"></div><div><label>Ora</label><input id="time" type="time"></div></div>
-<label id="descLabel">Cosa hai mangiato o bevuto?</label><textarea id="desc" placeholder="Es. pasta al pomodoro, pane, acqua..."></textarea>
+<div id="mealFields">
+<label id="descLabel">Piatto o alimenti</label><textarea id="desc" placeholder="Es. kebab, patatine, insalata..."></textarea>
+<label>Ingredienti (separati da virgola)</label><input id="ingredients" placeholder="Es. pane, carne, cipolla, salsa yogurt">
+<p class="foot">Inserisci anche gli ingredienti che conosci: GutTrack li userà per cercare possibili associazioni, senza considerarli automaticamente cause.</p>
+</div>
 <div id="bathFields" class="hidden">
 <label>Consistenza – Scala di Bristol</label>
 <select id="bristol"><option value="1">1 – Palline dure separate</option><option value="2">2 – Salsiccia grumosa</option><option value="3">3 – Con crepe</option><option value="4" selected>4 – Liscia e morbida</option><option value="5">5 – Pezzi morbidi</option><option value="6">6 – Poltigliosa</option><option value="7">7 – Liquida</option></select>
-<label>Sintomi associati</label>
-<div class="choice" style="grid-template-columns:repeat(2,1fr);text-align:left">
-<label><input type="checkbox" class="sym" value="Crampi"> Crampi</label><label><input type="checkbox" class="sym" value="Gonfiore"> Gonfiore</label><label><input type="checkbox" class="sym" value="Dolore"> Dolore</label><label><input type="checkbox" class="sym" value="Urgenza"> Urgenza</label><label><input type="checkbox" class="sym" value="Nausea"> Nausea</label><label><input type="checkbox" class="sym" value="Bruciore"> Bruciore</label></div>
+<label>Sintomi associati</label><div class="subgrid">
+<label><input type="checkbox" class="sym" value="Crampi">Crampi</label><label><input type="checkbox" class="sym" value="Gonfiore">Gonfiore</label><label><input type="checkbox" class="sym" value="Dolore">Dolore</label><label><input type="checkbox" class="sym" value="Urgenza">Urgenza</label><label><input type="checkbox" class="sym" value="Nausea">Nausea</label><label><input type="checkbox" class="sym" value="Bruciore">Bruciore</label>
+</div>
+</div>
+<div id="drinkFields" class="hidden">
+<label>Tipo di bevanda</label><select id="drinkType"><option>Acqua naturale</option><option>Acqua frizzante</option><option>Caffè</option><option>Tè / tisana</option><option>Succo</option><option> bibita gassata</option><option>Energy drink</option><option>Latte / bevanda vegetale</option><option>Birra</option><option>Vino</option><option>Cocktail</option><option>Superalcolico</option><option>Altro</option></select>
+<div class="row"><div><label>Quantità (ml)</label><input id="drinkMl" type="number" min="0" step="10" placeholder="Es. 250"></div><div><label>Gradazione (%) se nota</label><input id="drinkAbv" type="number" min="0" max="100" step="0.1" placeholder="Es. 5"></div></div>
+<label>Ingredienti / note (facoltativo)</label><input id="drinkNotes" placeholder="Es. rum, cola, limone">
+</div>
+<div id="smokeFields" class="hidden">
+<label>Tipologia</label><select id="smokeType"><option>Sigarette tradizionali</option><option>IQOS / tabacco riscaldato</option><option>Sigaretta elettronica</option><option>Più tipologie</option></select>
+<label>Quantità (facoltativo)</label><input id="smokeQty" placeholder="Es. 2 sigarette o 1 sessione">
+<label>Note (facoltativo)</label><input id="smokeNotes" placeholder="Es. nicotina, intensità, altro">
 </div>
 <button class="primary" onclick="saveEntry()">Salva nel diario</button>
 </div>
-<p class="foot">I dati vengono salvati in questo browser sul dispositivo. Non disinstallare o cancellare i dati del sito senza prima esportare una copia.</p>
+<div id="repeatWarning" class="notice hidden"></div>
+<p class="foot">I dati restano in questo browser sul dispositivo. Esporta regolarmente una copia CSV. La sincronizzazione online non è attiva.</p>
 </section>
 <section id="history" class="hidden"><div class="card"><h2>Cronologia</h2><div id="entries"></div><button class="primary" onclick="exportCSV()">Esporta diario (CSV)</button></div></section>
-<section id="stats" class="hidden"><div class="card"><h2>Riepilogo</h2><p id="period" class="muted"></p><div id="analysis"></div></div><div class="card"><h2>Alimenti registrati prima dei sintomi</h2><p class="foot">Questa sezione aiuta a esplorare possibili coincidenze, non dimostra che un alimento sia la causa. Considera pasti e sintomi nelle 24 ore precedenti.</p><div id="foods"></div></div></section>
+<section id="stats" class="hidden">
+<div class="card"><h2>Riepilogo</h2><p id="period" class="muted"></p><div id="analysis"></div></div>
+<div class="card"><h2>Alimenti e ingredienti da osservare</h2><p class="foot">GutTrack cerca associazioni temporali entro 24 ore tra consumi ed evacuazioni Bristol 6–7. Non dimostra causalità né diagnostica intolleranze. Le associazioni diventano esplorabili dopo almeno 14 giorni di registrazioni distribuite nel tempo.</p><div id="foods"></div></div>
+<div class="card"><h2>Bevande e fumo</h2><div id="habits"></div></div>
+</section>
 </main>
 <script>
-let kind='pasto', entries=JSON.parse(localStorage.getItem('guttrack_entries')||'[]');
+const STORAGE_KEY='guttrack_entries';
+let kind='pasto', entries=[];
+try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');entries=Array.isArray(saved)?saved:[]}catch(e){entries=[]}
 const $=id=>document.getElementById(id);
 $('date').value=new Date().toISOString().slice(0,10);$('time').value=new Date().toTimeString().slice(0,5);
-function setKind(k){kind=k;$('mealBtn').classList.toggle('sel',k==='pasto');$('bathBtn').classList.toggle('sel',k==='bagno');$('bathFields').classList.toggle('hidden',k!=='bagno');$('descLabel').textContent=k==='pasto'?'Cosa hai mangiato o bevuto?':'Descrizione (facoltativa)';$('desc').placeholder=k==='pasto'?'Es. pasta al pomodoro, pane, acqua...':'Es. quantità, colore o altre osservazioni...'}
-function saveEntry(){let desc=$('desc').value.trim();if(kind==='pasto'&&!desc){alert('Inserisci cosa hai mangiato o bevuto.');return}
-let symptoms=[...document.querySelectorAll('.sym:checked')].map(x=>x.value);
-entries.push({id:Date.now(),kind,date:$('date').value,time:$('time').value,desc,bristol:kind==='bagno'?+$('bristol').value:null,symptoms});
-localStorage.setItem('guttrack_entries',JSON.stringify(entries));$('desc').value='';document.querySelectorAll('.sym').forEach(x=>x.checked=false);render();alert('Registrazione salvata!')}
-function render(){let meals=entries.filter(e=>e.kind==='pasto'),bath=entries.filter(e=>e.kind==='bagno'),loose=bath.filter(e=>e.bristol>=6);
-$('mealCount').textContent=meals.length;$('bathCount').textContent=bath.length;$('looseCount').textContent=loose.length;
-$('entries').innerHTML=entries.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(e=>`<div class="entry"><b>${e.kind==='pasto'?'🍽️ Pasto':'🚽 Evacuazione'}</b> <span class="muted">${e.date} · ${e.time}</span><p>${escapeHtml(e.desc||'Nessuna nota')}</p>${e.kind==='bagno'?`<span class="pill">Bristol ${e.bristol}</span> <span class="muted">${e.symptoms.join(' · ')}</span>`:''}</div>`).join('')||'<p class="muted">Ancora nessuna registrazione.</p>';
-let first=new Date();let start=new Date(first);start.setDate(start.getDate()-29);let inPeriod=entries.filter(e=>new Date(e.date+'T00:00:00')>=start);
-$('period').textContent=`Registrazioni negli ultimi 30 giorni: ${inPeriod.length}.`;
-let counts=[1,2,3,4,5,6,7].map(n=>bath.filter(e=>e.bristol===n).length);
-$('analysis').innerHTML=counts.map((n,i)=>`<p class="muted">Bristol ${i+1}: ${n}</p><div class="bar"><span style="width:${bath.length?100*n/bath.length:0}%"></span></div>`).join('')||'Nessun dato ancora.';
-let candidates={};loose.forEach(b=>{let bt=new Date(b.date+'T'+b.time);meals.forEach(m=>{let mt=new Date(m.date+'T'+m.time),hours=(bt-mt)/36e5;if(hours>=0&&hours<=24&&m.desc){candidates[m.desc]=(candidates[m.desc]||0)+1}})});
-$('foods').innerHTML=Object.keys(candidates).length?Object.entries(candidates).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<p>${escapeHtml(f)} <span class="pill">${n} episodio/i successivo/i</span></p>`).join(''):'<p class="muted">Servono più registrazioni di pasti ed evacuazioni di tipo 6–7.</p>';
-}
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function exportCSV(){let rows=[['tipo','data','ora','descrizione','bristol','sintomi'],...entries.map(e=>[e.kind,e.date,e.time,e.desc,e.bristol||'',e.symptoms.join('; ')])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='guttrack-diario.csv';a.click();URL.revokeObjectURL(a.href)}
+function safeText(v){return String(v??'')}
+function escapeHtml(s){return safeText(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function norm(s){return safeText(s).toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function tokensFor(e){const raw=[...(Array.isArray(e.foods)?e.foods:[]),safeText(e.desc)];return [...new Set(raw.flatMap(x=>safeText(x).split(/[,;]+/)).map(x=>norm(x)).filter(x=>x.length>=3))]}
+function entryDate(e){return new Date(safeText(e.date)+'T'+safeText(e.time||'12:00')+':00')}
+function isLoose(e){return e.kind==='bagno'&&Number(e.bristol)>=6}
+function symptomAfter(meal,items){const mt=entryDate(meal);return items.some(b=>{const h=(entryDate(b)-mt)/36e5;return h>=0&&h<=24&&isLoose(b)})}
+function associations(){const meals=entries.filter(e=>e.kind==='pasto'),bath=entries.filter(isLoose),out={};meals.forEach(m=>tokensFor(m).forEach(t=>{out[t]??={exposures:0,episodes:0,clean:0,last:null};out[t].exposures++;if(symptomAfter(m,bath))out[t].episodes++;else out[t].clean++;if(!out[t].last||entryDate(m)>entryDate(out[t].last))out[t].last=m}));return out}
+function warningForMeal(foods){const known=associations(),matches=[];foods.forEach(f=>{const t=norm(f),a=known[t];if(a&&a.episodes>0)matches.push({food:f,...a})});return matches}
+function setKind(k){kind=k;['meal','bath','drink','smoke'].forEach(x=>$(x+'Btn').classList.toggle('sel',x===({pasto:'meal',bagno:'bath',bevanda:'drink',fumo:'smoke'}[k])));$('mealFields').classList.toggle('hidden',k!=='pasto');$('bathFields').classList.toggle('hidden',k!=='bagno');$('drinkFields').classList.toggle('hidden',k!=='bevanda');$('smokeFields').classList.toggle('hidden',k!=='fumo');$('repeatWarning').classList.add('hidden')}
+function saveEntry(){const date=$('date').value,time=$('time').value;if(!date||!time){alert('Inserisci data e ora.');return}
+let item={id:Date.now(),kind,date,time,desc:'',symptoms:[]};
+if(kind==='pasto'){item.desc=$('desc').value.trim();item.foods=[...new Set([item.desc,...$('ingredients').value.split(/[,;]+/)].map(x=>x.trim()).filter(Boolean))];if(!item.desc&&!item.foods.length){alert('Inserisci il piatto o almeno un alimento.');return}}
+if(kind==='bagno'){item.bristol=+$('bristol').value;item.symptoms=[...document.querySelectorAll('.sym:checked')].map(x=>x.value);item.desc='Evacuazione'}
+if(kind==='bevanda'){item.drinkType=$('drinkType').value;item.amountMl=$('drinkMl').value?+ $('drinkMl').value:null;item.abv=$('drinkAbv').value?+ $('drinkAbv').value:null;item.desc=item.drinkType+(item.amountMl?' · '+item.amountMl+' ml':'')+($('drinkNotes').value?' · '+$('drinkNotes').value:'');item.notes=$('drinkNotes').value}
+if(kind==='fumo'){item.smokeType=$('smokeType').value;item.quantity=$('smokeQty').value.trim();item.desc=item.smokeType+(item.quantity?' · '+item.quantity:'')+($('smokeNotes').value?' · '+$('smokeNotes').value:'')}
+if(kind==='pasto'){const warning=warningForMeal(item.foods);if(warning.length){$('repeatWarning').innerHTML='<b>Promemoria GutTrack</b><br>'+warning.map(x=>'“'+escapeHtml(x.food)+'” è già comparso prima di '+x.episodes+' episodio/i Bristol 6–7 nelle tue registrazioni. Questo non prova che sia la causa.').join('<br>')+'<br><button class="smallbtn" onclick="confirmSave()">Registra comunque</button> <button class="smallbtn" onclick="$(\'repeatWarning\').classList.add(\'hidden\')">Annulla</button>';$('repeatWarning').classList.remove('hidden');window.pendingEntry=item;return}}
+persist(item)}
+function confirmSave(){if(window.pendingEntry){persist(window.pendingEntry);window.pendingEntry=null;$('repeatWarning').classList.add('hidden')}}
+function persist(item){entries.push(item);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(entries))}catch(e){alert('Spazio di archiviazione non disponibile. Esporta i dati e libera spazio prima di continuare.');entries.pop();return}
+$('desc').value='';$('ingredients').value='';$('drinkMl').value='';$('drinkAbv').value='';$('drinkNotes').value='';$('smokeQty').value='';$('smokeNotes').value='';document.querySelectorAll('.sym').forEach(x=>x.checked=false);render();alert('Registrazione salvata!')}
+function render(){const meals=entries.filter(e=>e.kind==='pasto'),bath=entries.filter(e=>e.kind==='bagno'),loose=bath.filter(isLoose);$('mealCount').textContent=meals.length;$('bathCount').textContent=bath.length;$('looseCount').textContent=loose.length;
+$('entries').innerHTML=entries.slice().sort((a,b)=>entryDate(b)-entryDate(a)).map(e=>{const title={pasto:'🍽️ Pasto',bagno:'🚽 Evacuazione',bevanda:'🥤 Bevanda',fumo:'🚬 Fumo'}[e.kind]||'Registrazione';return '<div class="entry"><b>'+title+'</b> <span class="muted">'+escapeHtml(e.date)+' · '+escapeHtml(e.time)+'</span><p>'+escapeHtml(e.desc||'Nessuna nota')+'</p>'+(e.kind==='pasto'&&e.foods?.length?'<span class="muted">Ingredienti/alimenti: '+escapeHtml(e.foods.join(', '))+'</span>':'')+(e.kind==='bagno'?'<span class="pill">Bristol '+e.bristol+'</span> <span class="muted">'+escapeHtml((e.symptoms||[]).join(' · '))+'</span>':'')+'</div>'}).join('')||'<p class="muted">Ancora nessuna registrazione.</p>';
+const days=new Set(entries.map(e=>e.date));const enough=days.size>=14;const first=entries.length?entries.map(e=>e.date).sort()[0]:'';$('period').textContent='Giorni con registrazioni: '+days.size+'.'+(first?' Prima registrazione: '+first+'.':'');
+const counts=[1,2,3,4,5,6,7].map(n=>bath.filter(e=>+e.bristol===n).length);$('analysis').innerHTML=counts.map((n,i)=>'<p class="muted">Bristol '+(i+1)+': '+n+'</p><div class="bar"><span style="width:'+(bath.length?100*n/bath.length:0)+'%"></span></div>').join('');
+const known=associations();let rows=Object.entries(known).filter(([t,a])=>a.exposures>=2&&a.episodes>0).sort((a,b)=>b[1].episodes-a[1].episodes);
+$('foods').innerHTML=!enough?'<p class="muted">Servono almeno 14 giorni distinti con registrazioni per mostrare le prime associazioni. Continua a registrare anche le giornate senza sintomi.</p>':rows.length?rows.map(([t,a])=>'<p><b>'+escapeHtml(t)+'</b><br><span class="pill">'+a.episodes+' esposizioni seguite da episodio</span><span class="pill">'+a.clean+' senza episodio osservato</span></p>').join(''):'<p class="muted">Per ora non emergono associazioni ripetute con almeno due esposizioni. Continua a registrare.</p>';
+const drinks=entries.filter(e=>e.kind==='bevanda').length,smokes=entries.filter(e=>e.kind==='fumo').length;$('habits').innerHTML='<p>Bevande registrate: <b>'+drinks+'</b></p><p>Registrazioni di fumo: <b>'+smokes+'</b></p><p class="foot">Questi dati sono raccolti per poterli confrontare in futuro con i sintomi; al momento non vengono usati per attribuire cause.</p>'}
+function exportCSV(){const cols=['tipo','data','ora','descrizione','alimenti_ingredienti','bristol','sintomi','bevanda','quantita_ml','gradazione','note','fumo','quantita_fumo'];const rows=[cols,...entries.map(e=>[e.kind,e.date,e.time,e.desc,(e.foods||[]).join('|'),e.bristol||'',(e.symptoms||[]).join('|'),e.drinkType||'',e.amountMl??'',e.abv??'',e.notes||'',e.smokeType||'',e.quantity||''])];const csv=rows.map(r=>r.map(v=>'"'+safeText(v).replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='guttrack-diario.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['add','history','stats'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));render()});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 render();
